@@ -511,4 +511,11 @@ saw, and what was checked here:
   `AGENT --REMOVE` itself, on x86 and Alpha (2026-12-01), against a dead local port: `--remove
   refused` with the installed agent running, no connection; without WORLD the warning, then
   `connection refused`. That run showed the warning cut off by the log's line buffer: shortened.
-  IA64 and VAX were not built with it.
+  VAX the same day, with the 0.1.4 build: the same refusal and warning. IA64 not built (unreachable).
+
+## 23. The 0.1.4 release kits (2026-12-01)
+
+- `tools/kit.sh` built the x86, Alpha and VAX kits after 336 native checks on each node.
+  IA64 was unreachable, so it has no 0.1.4 (or 0.1.3) kit.
+- They were not installed anywhere before the release: the change is `--remove` and the
+  documentation, and the built images were run from the work directories (22).
