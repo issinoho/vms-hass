@@ -88,12 +88,28 @@ Files
   SYS$MANAGER:HASS$CONFIG.COM   the account, and whether to start at boot
 
 PRODUCT REMOVE HASS stops the agent and deassigns HASS$ROOT and HASS$USER.
-AGENT.CONF, MQTT.PWD, the node ID, the logs, the site settings and the account
-are kept, so a reinstall carries on where it left off.  The device stays in
-Home Assistant, shown as unavailable; to remove it from HA as well, first:
+It keeps, so that a reinstall carries on where it left off:
+  - the directories [HASS], [CONF], [DATA] and [LOG];
+  - everything in [CONF]: AGENT.CONF, MQTT.PWD, and any file you added there,
+    such as BROKER_CA.PEM;
+  - in [DATA], NODE_ID., PUBLISHED. and STOP. (a stop request; the next start
+    deletes it);
+  - the logs in [LOG];
+  - the account, and the site settings;
+  - your own lines in SYS$MANAGER:SYSTARTUP_VMS.COM and SYSHUTDWN.COM (they
+    do nothing once the product is gone: take them out).
+The device stays in Home Assistant, shown as unavailable.  To remove it from
+HA as well, stop the agent first, then remove the device:
 
+     $ @HASS$ROOT:[COM]HASS$CONTROL STOP
      $ AGENT := $HASS$ROOT:[BIN]HASS_AGENT.EXE
      $ AGENT --REMOVE
+
+--REMOVE refuses to run while the agent is running: it would take over the
+agent's connection, and the agent would reconnect and publish the device
+again.  Run as an account without the WORLD privilege, it cannot see an agent
+in another UIC group; it then warns that it cannot tell and goes on, so stop
+the agent yourself.
 
 When it doesn't connect, HASS$ROOT:[LOG]HASS_AGENT.LOG says why.  The
 messages are explained at https://github.com/issinoho/vms-hass.

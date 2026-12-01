@@ -251,6 +251,19 @@ int main(int argc, char **argv)
         return HA_EXIT_REFUSED;
     }
 
+    /* a running agent would be taken over by this process (same client ID) and
+       publish discovery again a second later: refuse, before any connection */
+    if (remove_mode) {
+        int r = ha_plat_agent_running(err, sizeof err);
+        if (r > 0) {
+            say(HA_LOG_ERROR, "--remove refused: %s", err);
+            return EXIT_FAILURE;
+        }
+        if (r < 0)
+            say(HA_LOG_WARN, "cannot tell whether the agent is running (%s): if it "
+                "is, stop it and run this again", err);
+    }
+
     ha_conf_init(&conf, ha_plat_conf_override, NULL);
     ha_buf_init(&file);
     ha_buf_init(&pw);

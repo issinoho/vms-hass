@@ -1109,3 +1109,91 @@ int ha_plat_check_account(char *err, size_t errlen)
     }
     return 1;
 }
+
+int ha_plat_agent_running(char *msg, size_t cap)
+{
+    /* The agent's process is named HASS_AGENT (HASS$CONTROL's name for it, and
+       HASS$RUN.COM's on VAX, where it is a batch job) and runs as HASS$USER (the
+       system logical name) or, when that is not defined, as whoever started it.
+       The process stays the same, named HASS_AGENT, while HASS$RUN.COM waits to
+       restart a failed agent, so it counts as running then too: it would take the
+       client ID back.  A wildcard $GETJPI walks every process, but a caller
+       without WORLD sees only its own group's (the agent has a group of its own,
+       D9), so an empty answer from such a caller is "can't tell", not "no". */
+    static const char name[] = "HASS_AGENT";
+    char want[64], uname[16], pname[32];
+    unsigned short wl = 0;
+    unsigned int mypid = 0, pid = 0xFFFFFFFFu, n = 0;
+    struct quad mypriv = { 0, 0 };
+    int world = 0, st;
+    unsigned int found = 0;
+    struct item il[4];
+    struct iosb iosb;
+    struct quad rl1 = { 0, 0 }, rl2 = { 0, 0 }, rl3 = { 0, 0 };
+
+    memset(il, 0, sizeof il);
+    il[0].len = 4; il[0].code = JPI$_PID; il[0].buf = &mypid; il[0].retlen = (unsigned short *)&rl1;
+    il[1].len = 8; il[1].code = JPI$_CURPRIV; il[1].buf = &mypriv; il[1].retlen = (unsigned short *)&rl2;
+    if (!(sys$getjpiw(EFN$C_ENF, 0, 0, il, (void *)&iosb, 0, 0) & 1) || !(iosb.st & 1)) {
+        snprintf(msg, cap, "cannot read this process's own details");
+        return -1;
+    }
+    world = (mypriv.lo & (unsigned int)PRV$M_WORLD) != 0;
+
+    want[0] = 0;
+    if (trnlnm("LNM$SYSTEM_TABLE", "HASS$USER", want, &wl) && wl < sizeof want) {
+        want[wl] = 0;
+        while (wl > 0 && want[wl - 1] == ' ')
+            want[--wl] = 0;
+    } else {
+        want[0] = 0;                    /* not defined: the account is unknown, match the name */
+    }
+
+    while (n++ < 100000u) {
+        unsigned int theirs = 0;
+        memset(uname, 0, sizeof uname);
+        memset(pname, 0, sizeof pname);
+        memset(il, 0, sizeof il);
+        il[0].len = 15; il[0].code = JPI$_PRCNAM; il[0].buf = pname; il[0].retlen = (unsigned short *)&rl1;
+        il[1].len = 12; il[1].code = JPI$_USERNAME; il[1].buf = uname; il[1].retlen = (unsigned short *)&rl2;
+        il[2].len = 4; il[2].code = JPI$_PID; il[2].buf = &theirs; il[2].retlen = (unsigned short *)&rl3;
+        rl1.lo = rl2.lo = rl3.lo = 0;
+        st = sys$getjpiw(EFN$C_ENF, &pid, 0, il, (void *)&iosb, 0, 0);
+        if (st == SS$_NOMOREPROC)
+            break;
+        if (!(st & 1) || !(iosb.st & 1)) {
+            if (st == SS$_SUSPENDED || st == SS$_NOPRIV || iosb.st == SS$_NOPRIV ||
+                iosb.st == SS$_SUSPENDED || iosb.st == SS$_NONEXPR)
+                continue;               /* not ours to read, or gone: next one */
+            snprintf(msg, cap, "cannot list the processes (status %%X%08X)",
+                     (unsigned)(iosb.st & 1 ? st : iosb.st));
+            return -1;
+        }
+        if (theirs == mypid)
+            continue;                   /* this process never counts itself */
+        if (rl1.lo != sizeof name - 1 || memcmp(pname, name, sizeof name - 1) != 0)
+            continue;
+        if (want[0]) {
+            unsigned int k = (unsigned int)rl2.lo;
+            if (k > 12)
+                k = 12;
+            while (k > 0 && uname[k - 1] == ' ')
+                k--;
+            if (!ha_ieqn(uname, k, want))
+                continue;
+        }
+        found = theirs;
+        break;
+    }
+    if (found) {
+        snprintf(msg, cap, "the agent of this node is running (process HASS_AGENT, PID %08X): "
+                 "stop it first with @HASS$ROOT:[COM]HASS$CONTROL STOP", (unsigned)found);
+        return 1;
+    }
+    if (!world) {
+        snprintf(msg, cap, "no WORLD privilege");
+        return -1;
+    }
+    msg[0] = 0;
+    return 0;
+}

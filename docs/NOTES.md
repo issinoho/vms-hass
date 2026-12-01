@@ -471,3 +471,44 @@ What needed a change, with their evidence:
   within a minute of its restart (x86 23:46:50, Alpha 23:48:16, VAX 23:49:23 UTC).
 - The agent log read as empty straight after the restart, as the tester saw: the
   C run-time buffers it. Not changed.
+
+## 22. A second outside test round of 0.1.3 (26-29 Nov 2026), and what it changed (D13)
+
+The same outside tester ran 0.1.3 on three x86-64 nodes (E9.2-4 and V9.2-3, two of them
+under ESXi nested in KVM), as the HASS account with NETMBX and TMPMBX, over TLS. What they
+saw, and what was checked here:
+
+- **Passed, as seen there:** the upgrade over 0.1.2 in place (files, node IDs and HA history
+  kept); clean stops through SHUTDOWN.COM and starts at boot; a refused install on SSL3
+  V3.0-21 (`%PCSI-W-SFTREF`, `SWREFUNSAT`, nothing changed, the old agent kept running); a day
+  without growth. Queue sensors: they stopped the queue manager for 2 min 17 s with the agent
+  running and got `$GETQUI: %JBC-E-JOBQUEDIS ... queue sensors keep their last state until it
+  answers`, no new discovery, and `$GETQUI answers again` afterwards; a real SHUTDOWN.COM
+  reached the same window. Here this was only unit-tested (NOTES 20, D12); not rerun.
+- **`AGENT --REMOVE` with the agent running did not stick.** It printed "device ... removed",
+  but it uses the agent's client ID, so Mosquitto logged `session taken over`, the agent
+  reconnected 1 s later and published 39 sensors again; HA had the device back. With
+  `HASS$CONTROL STOP` first it worked (HA: `Device / service not found`). Here: the code was
+  read and agrees (`ha_main.c` has one client ID for both); the sequence was not run against a
+  broker. Fixed (D13).
+- **PRODUCT REMOVE** (as SYSTEM, agent running): one question, the agent stopped, all kit files
+  and `HASS$ROOT`/`HASS$USER` gone. Kept, beyond what README.VMS listed: `BROKER_CA.PEM`, the
+  `published.` files, a `STOP.` file from the last stop, the directories `[HASS]`, `[CONF]`,
+  `[DATA]`, `[LOG]`, and the site's own SYSTARTUP_VMS.COM and SYSHUTDWN.COM lines. README.VMS
+  and the kit text now name them all. Their reinstall test was still to come.
+- **A newer SSL3 kit in the PCSI source directory** is installed without a question (also seen
+  with a sibling's kit). README now says to keep the kit in a directory of its own.
+- **Details, not changed:** `AGENT.CONF_TEMPLATE` is owned by `[SYSTEM]` after an upgrade
+  (0.1.2's configure had given it to HASS); it holds no secrets. HASS$CONFIGURE's NULLFILE
+  fix was not reachable there (the account existed). The log reads empty just after a start
+  (C run-time buffering, as in NOTES 21).
+- **CPU:** the agent uses about 0.5% of one CPU on one 4-vCPU ESXi node, 0.1-0.16% on the
+  others, for the same work. The tester suspects the once-a-minute `popen("show users")`
+  (about 220 ms a minute there); not measured in the agent itself. Not acted on.
+- **Detection of the agent by `--remove`** (D13) was built on x86 (336 native checks) and run
+  there as IAIN: with WORLD it found the installed agent (HASS, the same PID as
+  `HASS$CONTROL STATUS`); with NETMBX and TMPMBX only it reported "cannot tell". Then
+  `AGENT --REMOVE` itself, on x86 and Alpha (2026-12-01), against a dead local port: `--remove
+  refused` with the installed agent running, no connection; without WORLD the warning, then
+  `connection refused`. That run showed the warning cut off by the log's line buffer: shortened.
+  IA64 and VAX were not built with it.

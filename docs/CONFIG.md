@@ -39,5 +39,6 @@ when HA announces `online` there.
 
     hass_agent [config-file]            run
     hass_agent --remove [config-file]   remove this node's device from HA, then exit
+                                        (stop the agent first: it refuses while the agent runs)
     hass_agent --print [config-file]    print the discovery and state documents, offline
     hass_agent --version

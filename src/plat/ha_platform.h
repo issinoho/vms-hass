@@ -50,6 +50,12 @@ int ha_plat_stop_requested(void);
 /* 0, with the reason, if this process must not run the agent: authorized
    privileges beyond NETMBX and TMPMBX, or a system-group UIC (D9) */
 int ha_plat_check_account(char *err, size_t errlen);
+/* Is the agent of this node running (another process, never this one)?
+   1: yes; msg says so and how to stop it (platform text).
+   0: no.
+   -1: could not tell (the caller may not see other users' processes); msg says
+   why.  A restart supervisor between two runs of the agent counts as running. */
+int ha_plat_agent_running(char *msg, size_t cap);
 
 /* ---- network (ha_net_ossl.c) ---- */
 /* n bytes from OpenSSL's generator: for secrets; 0 on failure */

@@ -420,3 +420,20 @@ int ha_plat_check_account(char *err, size_t errlen)
     (void)errlen;
     return 1;                           /* the Linux build is for tests only */
 }
+
+int ha_plat_agent_running(char *msg, size_t cap)
+{
+    /* the tests choose the answer: HA_STUB_AGENT=running or unknown */
+    const char *v = getenv("HA_STUB_AGENT");
+    if (v && strcmp(v, "running") == 0) {
+        snprintf(msg, cap, "the agent of this node is running (stub): stop it first (stub: "
+                 "@HASS$ROOT:[COM]HASS$CONTROL STOP)");
+        return 1;
+    }
+    if (v && strcmp(v, "unknown") == 0) {
+        snprintf(msg, cap, "cannot see other users' processes (stub)");
+        return -1;
+    }
+    msg[0] = 0;
+    return 0;
+}

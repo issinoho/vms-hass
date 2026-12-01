@@ -261,3 +261,37 @@ all platforms and makes the core harder to read).
   vmsotel's probes) and Integrity (vmsotel's probes), but was not on the Alpha
   (NOTES.md 20), so adding one would be wrong somewhere. Booted is `SYI$_BOOTTIME`,
   and there is no unprivileged tick count to derive it from instead.
+
+## D13. `--remove` refuses while the agent of this node runs
+
+**Status:** asked for by the user (2026-12-01), after the outside tester's second round of
+0.1.3 (NOTES.md 22).
+
+`--remove` publishes with the agent's own client ID (`vms-hass-<node id>`), so a running
+agent is dropped by the broker ("session taken over") and publishes discovery again about a
+second later: the device comes back. So `--remove` now asks the platform layer first,
+before it reads the configuration or opens a connection. One function in `ha_platform.h`,
+`ha_plat_agent_running`: 1 running, 0 not, -1 cannot tell.
+
+- **Running:** it prints `--remove refused: ...` with the platform's text, which on OpenVMS
+  names `@HASS$ROOT:[COM]HASS$CONTROL STOP`, and exits with failure.
+- **How it finds the agent (VMS):** a wildcard `$GETJPI` over all processes for the name
+  `HASS_AGENT` (what HASS$CONTROL and, on VAX, HASS$RUN name it), as the system logical
+  `HASS$USER` when that is defined (HASS$CONTROL's rule: another account's HASS_AGENT is
+  not ours), and never this process. The caller is usually SYSTEM and the agent runs as HASS
+  in another UIC group, so a by-group or own-user lookup would not do.
+- **Between restarts:** HASS$RUN.COM stays one process, still named HASS_AGENT, while it waits
+  (15 s to 5 min) to start the agent again, so it counts as running. It would restart and
+  take the client ID back. The check looks at the process, not the image.
+- **Privilege limit:** without WORLD a caller does not see other groups' processes. If it
+  found nothing and lacks WORLD, the answer is -1: the core warns `cannot tell whether the
+  agent is running (...)` and goes on, rather than refuse wrongly. Then it is the user's job
+  to stop the agent. Likewise if the process list cannot be read. Processes it may not read
+  (NOPRIV, suspended) are skipped. If `HASS$USER` is not defined the account is unknown and the
+  name alone matches.
+- **Not covered:** an agent started by hand under another name, or on another cluster
+  member (the check is for this node, as the node ID is).
+
+Alternative not taken: a distinct client ID for `--remove`. The agent would stay connected,
+but it keeps publishing its device, so a removal made while it runs is wrong in meaning
+too (and it would come back at the agent's next discovery, for example after an HA restart).

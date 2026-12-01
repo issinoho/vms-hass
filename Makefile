@@ -54,8 +54,9 @@ $(B)/test_core-wide: $(CORE) tests/unit/test_core.c $(HDRS) | $(B)
 	    echo "64-bit integer types in the unit tests (they run on VAX too)"; exit 1; fi
 	$(CC) $(CFLAGS) $(WIDE) $(SAN) -o $@ $(filter %.c,$^) -lm
 
-test: $(B)/test_core $(B)/test_core-asan $(B)/test_core-wide
+test: $(B)/test_core $(B)/test_core-asan $(B)/test_core-wide $(B)/hass_agent
 	$(B)/test_core && $(B)/test_core-asan && $(B)/test_core-wide
+	tests/unit/test_remove.sh
 
 test-wide: $(B)/test_core-wide
 	$(B)/test_core-wide

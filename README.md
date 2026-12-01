@@ -97,6 +97,10 @@ install:
     $ SET FILE/ATTRIBUTE=(RFM:FIX,LRL:8192,MRS:8192,RAT:NONE) ISSINOHO-*-HASS-V0001-3-1.PCSI
     $ PRODUCT INSTALL HASS /PRODUCER=ISSINOHO /SOURCE=dev:[dir]
 
+Keep the kit in a directory of its own. If the source directory also holds a newer SSL3 kit,
+PCSI may install that too, system-wide and unasked, instead of refusing (seen with a
+sibling project's kit in the same directory).
+
 Then:
 
 1. In Home Assistant, make an MQTT user for the agent.
@@ -115,7 +119,11 @@ Then:
 
 `README.VMS` in the kit has the details; [docs/CONFIG.md](docs/CONFIG.md) lists every
 setting and topic. `PRODUCT REMOVE HASS` stops the agent and keeps its configuration,
-identity and log.
+identity and log (the directories, everything in `[CONF]` and `[DATA]`, and your own lines in
+the startup and shutdown files). To take the device out of Home Assistant too, stop the
+agent first (`@HASS$ROOT:[COM]HASS$CONTROL STOP`), then `AGENT --REMOVE`: it refuses while
+the agent runs, because it would take over the agent's connection and the agent would
+publish the device again.
 
 ## Building from source
 

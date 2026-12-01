@@ -23,6 +23,8 @@
     $ @SYS$STARTUP:HASS$SHUTDOWN.COM
 
 PRODUCT REMOVE HASS stops the agent and deassigns HASS$ROOT; the
-configuration, the password file, the node ID, the logs and the account
-are kept, and so is the device in Home Assistant (HASS_AGENT --REMOVE
-removes it first, if you want that).
+directories, everything in [CONF] (configuration, password file, any
+certificate file), the node ID, the published list, the logs, the account
+and your own startup and shutdown lines are kept, and so is the device in
+Home Assistant. To remove it, stop the agent first (@HASS$ROOT:[COM]HASS$CONTROL
+STOP), then run HASS_AGENT --REMOVE; it refuses while the agent runs.
