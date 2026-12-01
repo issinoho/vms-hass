@@ -519,3 +519,10 @@ saw, and what was checked here:
   IA64 was unreachable, so it has no 0.1.4 (or 0.1.3) kit.
 - They were not installed anywhere before the release: the change is `--remove` and the
   documentation, and the built images were run from the work directories (22).
+- Installed over 0.1.3 afterwards, the same day: `probes/upgrade_test.com` on x86 and Alpha
+  (`install status %X00000001`), `PRODUCT INSTALL` in place and `HASS$CONTROL RESTART` on VAX
+  (`SUCINSTALL`; the first in-place upgrade there). Each log: `hass_agent 0.1.4`, the same node
+  ID, connected, discovery 69, 48 and 30 sensors. HA (12:30 UTC): the same four MQTT devices, no
+  new one, 69, 48 and 30 entities, none unavailable; MYI64's 54 all are (IA64 is down).
+- `%PCSI-I-FORCEDUPG` appeared on all three, all with `/LOG`. vms-vupdate's installs the same
+  day, without `/LOG`, did not show it, which may be why the tester's did not.
