@@ -24,7 +24,8 @@ $! HASS$ROOT: a process logical name defined here would outlive the call and
 $! hide the system one from the caller (vms-beszel NOTES.md 44).
 $ user = f$edit(p2, "upcase,trim")
 $ if user .eqs. "" then user = f$edit(f$trnlnm("HASS$USER", "LNM$SYSTEM_TABLE"), "upcase,trim")
-$ if user .eqs. "" then user = f$edit(f$getjpi("", "username"), "upcase,trim")
+$ caller = (user .eqs. "")
+$ if caller then user = f$edit(f$getjpi("", "username"), "upcase,trim")
 $ stopfile = physroot + ".DATA]STOP."
 $ name = "HASS_AGENT"
 $ gosub find_pid
@@ -60,6 +61,14 @@ $   exit 44
 $ endif
 $ if uicnum / 65536 .le. f$getsyi("MAXSYSGROUP")
 $ then
+$   ! No HASS$USER, but the site settings name the account: after a
+$   ! reinstall (NOTES 24), or HASS$STARTUP not yet run since boot.
+$   if caller .and. f$search("SYS$MANAGER:HASS$CONFIG.COM") .nes. ""
+$   then
+$     say "HASS$CONTROL: HASS$USER is not defined, though SYS$MANAGER:HASS$CONFIG.COM"
+$     say "  names the agent's account. Run @SYS$STARTUP:HASS$STARTUP to define it."
+$     exit 44
+$   endif
 $   say "HASS$CONTROL: refusing to run the agent as ''user', which has a system UIC; define"
 $   say "  the system logical name HASS$USER as an account of its own (see the README)"
 $   exit 44

@@ -22,9 +22,10 @@
     At shutdown, add to SYS$MANAGER:SYSHUTDWN.COM:
     $ @SYS$STARTUP:HASS$SHUTDOWN.COM
 
-PRODUCT REMOVE HASS stops the agent and deassigns HASS$ROOT; the
-directories, everything in [CONF] (configuration, password file, any
+PRODUCT REMOVE HASS stops the agent and deassigns HASS$ROOT and HASS$USER;
+the directories, everything in [CONF] (configuration, password file, any
 certificate file), the node ID, the published list, the logs, the account
 and your own startup and shutdown lines are kept, and so is the device in
-Home Assistant. To remove it, stop the agent first (@HASS$ROOT:[COM]HASS$CONTROL
-STOP), then run HASS_AGENT --REMOVE; it refuses while the agent runs.
+Home Assistant. A reinstall defines HASS$USER again from them. To remove
+the device, stop the agent first (@HASS$ROOT:[COM]HASS$CONTROL STOP), then
+run HASS_AGENT --REMOVE; it refuses while the agent runs.

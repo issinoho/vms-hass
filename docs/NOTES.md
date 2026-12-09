@@ -526,3 +526,33 @@ saw, and what was checked here:
   new one, 69, 48 and 30 entities, none unavailable; MYI64's 54 all are (IA64 is down).
 - `%PCSI-I-FORCEDUPG` appeared on all three, all with `/LOG`. vms-vupdate's installs the same
   day, without `/LOG`, did not show it, which may be why the tester's did not.
+
+## 24. A third outside test round of 0.1.4 (6-8 Dec 2026): a reinstall needed HASS$STARTUP
+
+[Edwin Thornber](https://www.edwinthornber.com), the outside tester of NOTES 20 and 22, ran
+0.1.4 (b621845) on four x86-64 nodes (E9.2-4 and V9.2-3, under ESXi nested in KVM and directly
+on KVM). All four tests passed, as seen there:
+
+- **Upgrade in place over 0.1.3:** the kept configuration and node ID were used; HA kept the
+  same device, its 39 entities and unbroken history. With the kit in a directory of its own,
+  PCSI took no SSL3 kit.
+- **`AGENT --REMOVE` as SYSTEM with the agent running** (D13): refused, naming the agent's PID
+  and `HASS$CONTROL STOP`; nothing reached Mosquitto; `$STATUS` `%X10000002`.
+- **Without WORLD**, agent stopped first: the warning, whole on one line, then the device
+  removed, with no "session taken over".
+- **Reinstall where 0.1.3 had been removed** (two nodes): the kept node ID, `AGENT.CONF`,
+  `MQTT.PWD` and certificate were used; HA gave back the same device ID.
+
+The finding, on both reinstall nodes: `HASS$CONTROL START` refused with `refusing to run the
+agent as SYSTEM, which has a system UIC; define the system logical name HASS$USER as an
+account of its own (see the README)`. PRODUCT REMOVE deassigns `HASS$USER` and the
+post-install (`HASS$STARTUP INSTALL`) defined only `HASS$ROOT`, so `HASS$CONTROL` fell back to
+the caller. `@SYS$STARTUP:HASS$STARTUP` defined it again and started the agent. The message
+pointed at setting up an account that already existed. vmsotel 0.1.1 had the same finding.
+
+Changed: `HASS$STARTUP INSTALL` now also defines `HASS$USER` from the kept site settings, and
+still starts nothing; `HASS$CONTROL`, falling back to the caller while the site settings
+exist, names `@SYS$STARTUP:HASS$STARTUP` instead. README.VMS and the kit text say so (the kit
+text also said only `HASS$ROOT` was deassigned). `make test` passes; it does not run DCL.
+**Not yet run on a node.** The same change in vmsotel was run on x86 (its findings, "Third
+round").

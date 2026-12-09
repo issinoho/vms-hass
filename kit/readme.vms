@@ -88,7 +88,9 @@ Files
   SYS$MANAGER:HASS$CONFIG.COM   the account, and whether to start at boot
 
 PRODUCT REMOVE HASS stops the agent and deassigns HASS$ROOT and HASS$USER.
-It keeps, so that a reinstall carries on where it left off:
+A reinstall defines HASS$USER again from the site settings, and
+HASS$CONTROL START (or HASS$STARTUP) starts the agent. It keeps, so that a
+reinstall carries on where it left off:
   - the directories [HASS], [CONF], [DATA] and [LOG];
   - everything in [CONF]: AGENT.CONF, MQTT.PWD, and any file you added there,
     such as BROKER_CA.PEM;
