@@ -554,5 +554,16 @@ Changed: `HASS$STARTUP INSTALL` now also defines `HASS$USER` from the kept site 
 still starts nothing; `HASS$CONTROL`, falling back to the caller while the site settings
 exist, names `@SYS$STARTUP:HASS$STARTUP` instead. README.VMS and the kit text say so (the kit
 text also said only `HASS$ROOT` was deassigned). `make test` passes; it does not run DCL.
-**Not yet run on a node.** The same change in vmsotel was run on x86 (its findings, "Third
-round").
+
+Run on x86 (2026-12-09) with a kit built by `tools/kit.sh x86` from this change (336 checks, 0
+failed; still numbered 0.1.4), in a batch job as SYSTEM (`uic [SYSTEM]`), as the tester ran it.
+With `HASS_AGENT is running: PID 00000433, user HASS`: `PRODUCT REMOVE` gave `ROOT after
+remove: [] USER: []`; `PRODUCT INSTALL` gave `ROOT after install:
+[X86VMS$DKA0:[SYS0.SYSCOMMON.HASS.]] USER: [HASS]` and no HASS_AGENT process; then
+`HASS$CONTROL START`: `hass_launch: process 0000320E started as HASS`. Stopped, with
+`HASS$USER` deassigned by hand, `HASS$CONTROL START` as SYSTEM said `HASS$USER is not
+defined, though SYS$MANAGER:HASS$CONFIG.COM names the agent's account. Run
+@SYS$STARTUP:HASS$STARTUP to define it.` (`$STATUS` `%X0000002C`, as before), and
+`@SYS$STARTUP:HASS$STARTUP` then defined it and started `00003213` as HASS. In HA the same
+`sensor.x86vms_*` entities were updated 17 s after the job ended. Not run on Alpha, VAX or
+IA64. The x86 node is left on this build of 0.1.4.
