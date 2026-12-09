@@ -567,3 +567,17 @@ defined, though SYS$MANAGER:HASS$CONFIG.COM names the agent's account. Run
 `@SYS$STARTUP:HASS$STARTUP` then defined it and started `00003213` as HASS. In HA the same
 `sensor.x86vms_*` entities were updated 17 s after the job ended. Not run on Alpha, VAX or
 IA64. The x86 node is left on this build of 0.1.4.
+
+## 25. The 0.1.5 release kits (2026-12-09)
+
+- `tools/kit.sh` built the x86, Alpha and VAX kits after 336 native checks on each node.
+  IA64 is still unreachable and has no kit after 0.1.2.
+- Installed over 0.1.4 the same day with `probes/upgrade_test.com`: in batch on x86 and Alpha
+  (`install status %X00000001`), and on VAX from a copy that answers PCSI's questions and names
+  the kit directory (`vax.sh run` starts it in SYS$MANAGER, so the first try found no kit and
+  changed nothing; status `%X00038120` is DCL-W-SKPDAT from an answer line PCSI did not ask
+  for). Each: `hass_agent 0.1.5`, the same node ID (`x86vms_1025`, `axpbox_1028`,
+  `vaxvms_1027`), HASS$USER defined. In HA the same devices, no duplicate entities; AXPBOX's 48
+  all available, x86 and VAX sensors live.
+- The reinstall itself (24) was run on x86 only, with the build of 0.1.4 that the fix was
+  made in; the 0.1.5 kits were not removed and reinstalled.
