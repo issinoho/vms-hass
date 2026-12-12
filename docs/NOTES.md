@@ -581,3 +581,30 @@ IA64. The x86 node is left on this build of 0.1.4.
   all available, x86 and VAX sensors live.
 - The reinstall itself (24) was run on x86 only, with the build of 0.1.4 that the fix was
   made in; the 0.1.5 kits were not removed and reinstalled.
+
+## 26. A fourth outside test round: 0.1.5 removed and reinstalled (11 Dec 2026)
+
+[Edwin Thornber](https://www.edwinthornber.com) ran the released 0.1.5 kit (955734e) on the two
+nodes where 24 was found, ESXI2 (E9.2-4) and node1 (V9.2-3) (issues #2, #3 and #4). This is the
+run that 25 says was not done. Passed on both, as seen there:
+
+- **0.1.4 to 0.1.5 over the running agent, then RESTART:** the kept files and node IDs were used
+  (`esxi2_1028`, `x86923_1025`).
+- **PRODUCT REMOVE of 0.1.5:** `stopping: publishing offline`, both logical names gone, the
+  configuration, node ID, logs and site settings kept.
+- **Reinstall:** straight after PRODUCT INSTALL, `"HASS$USER" [exec] = "HASS"` and no HASS_AGENT;
+  `HASS$CONTROL START` alone gave `hass_launch: process 000025BA started as HASS` (node1
+  `000062D4`). HA showed the same device IDs, live: 3 devices and 116 entities, as before.
+
+Two cosmetic findings, both changed here:
+
+- **The upgrade's second `%DCL-I-SUPERSEDE` line was overwritten** by PCSI's progress text
+  (`...100%SUPERSEDE, previous value of HASS$USER has been superseded`; #3). `HASS$STARTUP` now
+  defines both logical names with `/NOLOG`, as vmsotel's does, so neither line is printed.
+- **The post-install text stopped at its heading** (#4), so 0.1.5's reinstall note was never
+  shown. Without `with helptext` on the `information` statement, PCSI shows only the `=prompt`
+  line; vmsotel met the same thing on x86 and fixed it the same way (its findings 45, A20). Both
+  statements in `kit/hass.pcsi$desc_template` now have it.
+
+`make test` passes; it does not cover the kit. `DEFINE/NOLOG` was seen to print nothing when
+superseding a name on x86 and Alpha. No kit has been built or installed with either change yet.

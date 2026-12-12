@@ -12,7 +12,8 @@ product @PRODUCER@ @BASE@ HASS @PCSIVERSION@ full ;
     -- refuses to activate it (SHRIDMISMAT), so PCSI refuses that SSL3 first.
     software VSI @BASE@ SSL3 version minimum @SSL3MIN@ ; -- @SSL3@
 
-    information RELEASE_NOTES phase after ;
+    -- "with helptext": without it PCSI shows only the =prompt line of each.
+    information RELEASE_NOTES phase after with helptext ;
 
     directory [HASS] ;
     directory [HASS.BIN] ;
@@ -39,6 +40,6 @@ product @PRODUCER@ @BASE@ HASS @PCSIVERSION@ full ;
     -- On removal: stop the agent, deassign HASS$ROOT and HASS$USER.
     execute install "CONTINUE" remove "@PCSI$DESTINATION:[SYS$STARTUP]HASS$STARTUP.COM REMOVE" ;
 
-    information POST_INSTALL phase after ;
+    information POST_INSTALL phase after with helptext ;
 
 end product ;

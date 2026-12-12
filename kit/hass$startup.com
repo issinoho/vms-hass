@@ -27,7 +27,9 @@ $   write sys$error "HASS$STARTUP: expected to be in a [SYS$STARTUP] directory, 
 $   exit 44
 $ endif
 $ root = dev + (root - ".000000")
-$ define/system/executive_mode/translation_attributes=concealed HASS$ROOT 'root'
+$! /NOLOG: over a running version PCSI's progress text would overwrite the
+$! %DCL-I-SUPERSEDE lines (NOTES 26)
+$ define/nolog/system/executive_mode/translation_attributes=concealed HASS$ROOT 'root'
 $ if f$search("HASS$ROOT:[BIN]HASS_AGENT.EXE") .eqs. ""
 $ then
 $   write sys$error "HASS$STARTUP: no HASS$ROOT:[BIN]HASS_AGENT.EXE (root ", root, ")"
@@ -45,7 +47,7 @@ $ hass_account == ""
 $ hass_autostart == "NO"
 $ @SYS$MANAGER:HASS$CONFIG.COM
 $ if hass_account .nes. "" then -
-     define/system/executive_mode HASS$USER 'f$edit(hass_account, "UPCASE,TRIM")'
+     define/nolog/system/executive_mode HASS$USER 'f$edit(hass_account, "UPCASE,TRIM")'
 $ if op .eqs. "INSTALL" then exit 1
 $ if f$edit(hass_autostart, "UPCASE,TRIM") .nes. "YES"
 $ then
